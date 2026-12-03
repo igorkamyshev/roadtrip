@@ -22,7 +22,9 @@
 import type { VisaExemption } from './index.ts';
 import { SHERPA_PASSPORTS } from './passports.ts';
 
-const CHECKED = '2026-11-07';
+const CHECKED = '2026-12-03';
+/** The rows whose sources did not open on 2026-12-03 keep the day they were last checked. */
+const CHECKED_BEFORE = '2026-11-07';
 
 const ALB = ['https://punetejashtme.gov.al/wp-content/uploads/2024/09/II-NR.3-REGJIMI-I-VIZAVE-PER-TE-HUAJT-INFO-PER-TE-HUAJT.pdf'];
 const AND = ['https://www.gov.uk/foreign-travel-advice/andorra/entry-requirements'];
@@ -33,9 +35,13 @@ const BIH = [
 	'https://www.paragraf.ba/dnevne-vijesti/06092017/06092017-vijest1.html',
 	'https://sps.gov.ba/en/information-for-foreigners/entry-of-aliens-to-bih/',
 ];
-const MDA = ['https://www.mfa.gov.md/en/content/types-visas-requirements'];
+const MDA = ['https://mfa.gov.md/en/content/types-visas-requirements'];
 const CYP = ['https://www.legislation.gov.uk/eudn/2014/565/body', 'https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en'];
-const IRL = ['https://www.irishimmigration.ie/coming-to-visit-ireland/short-stay-visa-waiver-programme/'];
+const IRL = [
+	'https://www.irishstatutebook.ie/eli/2026/si/541/made/en/print',
+	'https://www.irishstatutebook.ie/eli/2014/si/473/made/en/print',
+	'https://www.irishimmigration.ie/coming-to-visit-ireland/short-stay-visa-waiver-programme/',
+];
 const GEO = ['https://matsne.gov.ge/en/document/view/2867377', 'https://matsne.gov.ge/ka/document/view/6478000'];
 const ARM = [
 	'https://www.mfa.am/en/visa/',
@@ -555,10 +561,13 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		country: 'IRL',
 		visa: 'GBR',
 		gives: 'visa_free',
+		until: '2026-12-31',
 		citizenships: IRL_CITIZENSHIPS,
 		conditions:
-			'Краткосрочная британская виза C, и сначала въезд в Великобританию по ней; не ETA, не виза D. Только для 22 гражданств программы, до конца британского разрешения.',
+			'Краткосрочная британская виза C, и сначала въезд в Великобританию по ней; не ETA, не виза D. Только для 22 гражданств программы, до конца британского разрешения. Временно, программа продлена до 31.12.2026.',
 		checked: CHECKED,
+		notes:
+			"S.I. 541/2026, art. 2, moved the programme's end from 2026-10-31 to 2026-12-31; the immigration service's page was behind a bot wall on 2026-12-03.",
 		sources: IRL,
 	},
 
@@ -625,7 +634,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ страны ЕС, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -635,7 +644,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -645,7 +654,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -655,7 +664,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
