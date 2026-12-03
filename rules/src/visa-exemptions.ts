@@ -4,8 +4,9 @@
 // with the Worker, and the client bundles it for the sheet «Мои визы». The monthly review of the table:
 // docs/agents/visa-exemptions-review.md.
 //
-// The rows come from research/visa-exemptions (#9), all checked 2026-11-07: a row for each of the four visas a
-// country names, where it gives entry without a visa or an e-visa (an ETA or Taiwan's TAC too). With #11:
+// The rows come from research/visa-exemptions (#9), checked 2026-11-07 and again by the monthly review of
+// 2026-12-03 (#174): a row for each of the four visas a country names, where it gives entry without a visa or an
+// e-visa (an ETA or Taiwan's TAC too). With #11:
 // - A visa and a residence permit are one held visa, and the conditions are for people only: a row stands where
 //   either one opens the country, as with Armenia (residence permits only) and the UK for Costa Rica.
 // - Citizenships are listed where the source lists them: ARM, CRI, COL, PER, ARG, and MDA, IRL, TWN, PHL too.
@@ -14,15 +15,23 @@
 // Left out, until a source says more (the monthly review looks for one):
 // - RKS: closed for everyone (#13). Its rule is SCHENGEN, visa-free for 15 days (multiple-entry visa or biometric
 //   residence permit; https://ambasadat.net/vizat/).
-// - TUR: a conditional e-visa for 16 citizenships, some of whom must fly certain airlines; by car not confirmed.
+// - TUR: a conditional e-visa for 19 citizenships with a Schengen, US or UK visa or residence permit (the MFA's
+//   «Visa information for foreigners», https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa); the
+//   conditions, flying certain airlines among them, are only on evisa.gov.tr: by car not confirmed.
 // - EGY, ARE: a visa on arrival, at airports only; the table has no such mode.
-// - GTM, HND, SLV, DOM, SAU, QAT, OMN: secondary sources only (Wikipedia, Fragomen, news); GTM, HND and OMN
-//   also for groups of citizenships no source lists.
+// - GTM: Acuerdo IGM-015-2025, art. 10, lets category B in with a visa of the USA, Canada or Schengen, but
+//   igm.gob.gt, with the text and the list of category B, refused this sandbox (403).
+// - SAU, QAT: only the visa portals' forms (ksavisa.sa, hayya.qa) name the visas, no published rule.
+// - HND, SLV, DOM, OMN, JOR: secondary sources only (Wikipedia, Fragomen, news); HND and OMN also for groups of
+//   citizenships no source lists.
+// - Islands off the road (the Dutch Caribbean, TCA, CYM, BMU, JAM) were not in the research's scope.
 // - GIB, MCO, SMR and VAT need no rows: they are in the Schengen area (schengen.ts), which SCHENGEN opens.
 import type { VisaExemption } from './index.ts';
 import { SHERPA_PASSPORTS } from './passports.ts';
 
-const CHECKED = '2026-11-07';
+const CHECKED = '2026-12-03';
+/** The rows whose sources did not open on 2026-12-03 (MAR, PHL) keep the day they were last checked. */
+const CHECKED_BEFORE = '2026-11-07';
 
 const ALB = ['https://punetejashtme.gov.al/wp-content/uploads/2024/09/II-NR.3-REGJIMI-I-VIZAVE-PER-TE-HUAJT-INFO-PER-TE-HUAJT.pdf'];
 const AND = ['https://www.gov.uk/foreign-travel-advice/andorra/entry-requirements'];
@@ -33,9 +42,13 @@ const BIH = [
 	'https://www.paragraf.ba/dnevne-vijesti/06092017/06092017-vijest1.html',
 	'https://sps.gov.ba/en/information-for-foreigners/entry-of-aliens-to-bih/',
 ];
-const MDA = ['https://www.mfa.gov.md/en/content/types-visas-requirements'];
+const MDA = ['https://mfa.gov.md/en/content/types-visas-requirements'];
 const CYP = ['https://www.legislation.gov.uk/eudn/2014/565/body', 'https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en'];
-const IRL = ['https://www.irishimmigration.ie/coming-to-visit-ireland/short-stay-visa-waiver-programme/'];
+const IRL = [
+	'https://www.irishstatutebook.ie/eli/2026/si/541/made/en/print',
+	'https://www.irishstatutebook.ie/eli/2014/si/473/made/en/print',
+	'https://www.irishimmigration.ie/coming-to-visit-ireland/short-stay-visa-waiver-programme/',
+];
 const GEO = ['https://matsne.gov.ge/en/document/view/2867377', 'https://matsne.gov.ge/ka/document/view/6478000'];
 const ARM = [
 	'https://www.mfa.am/en/visa/',
@@ -50,12 +63,27 @@ const PAN = [
 	'https://www.migracion.gob.pa/wp-content/uploads/DECRETO-EJECUTIVO-196-DE-28-DE-OCTUBRE-DE-2024-QUE-MODIFICA-EL-ARTICULO-2-DEL-DECRETO-EJECUTIVO-521-DE-06-DE-AGOSTO-DE-2018.pdf',
 ];
 const COL = [
+	'https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_5488_2022.htm',
 	'https://cancilleria.gov.co/sites/default/files/DOCUMENTOS-2026/Visas/Lista-Paises-exigen-visa-mayo-2026.pdf',
 	'https://cancilleria.gov.co/sites/default/files/FOTOS2024/INFORMACI%C3%93N%20DE%20INGRESO%20A%20COLOMBIA%20Y%20VISA%20DE%20CORTES%C3%8DA%20(1).pdf',
 ];
-const PER = ['https://busquedas.elperuano.pe/dispositivo/NL/1423003-3', 'https://andina.pe/ingles/noticia.aspx?id=656746'];
-const ARG = ['https://www.argentina.gob.ar/normativa/nacional/norma-415345/texto'];
-const TWN = ['https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html'];
+const PER = [
+	'https://busquedas.elperuano.pe/dispositivo/NL/1423003-3',
+	'https://cdn.www.gob.pe/uploads/document/file/10954395/2315744-requerimientos-y-exoneracion-de-visas-para-ciudadanos-extranjeros-que-cuenten-con-pasaportes-ordinarios.pdf',
+	'https://andina.pe/ingles/noticia.aspx?id=656746',
+];
+/** Peru's Decreto Supremo 033-2026-RE: Moroccans with a Schengen or US visa. */
+const PER_MAR = ['https://busquedas.elperuano.pe/dispositivo/NL/2538175-3', ...PER];
+const ARG = [
+	'https://www.argentina.gob.ar/normativa/nacional/norma-415345/texto',
+	'https://www.argentina.gob.ar/normativa/nacional/norma-416874/texto',
+	'https://eeeuu.cancilleria.gob.ar/en/tourist-visa-8',
+];
+const TWN = [
+	'https://www.boca.gov.tw/cp-220-8253-ff790-2.html',
+	'https://niaspeedy.immigration.gov.tw/nia_southeast/',
+	'https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html',
+];
 const PHL = [
 	'https://mb.com.ph/2025/06/07/ph-allows-visa-free-entry-for-indian-tourists',
 	'https://newdelhipe.dfa.gov.ph/index.php/newsroom/announcements/951-ajacssuk',
@@ -348,11 +376,11 @@ const CRI_CITIZENSHIPS = [
 	'ZWE',
 ];
 
-/** Colombia's: CHN, IND, KHM, MMR, THA, TWN and VNM (Cancillería, May 2026). */
-const COL_CITIZENSHIPS = ['CHN', 'IND', 'KHM', 'MMR', 'THA', 'TWN', 'VNM'];
+/** Colombia's eight of Resolución 5488 de 2022, literal C (as of Resolución 3717 de 2023). */
+const COL_CITIZENSHIPS = ['CHN', 'IND', 'KHM', 'MMR', 'NIC', 'THA', 'TWN', 'VNM'];
 
-/** Taiwan's TAC: seven of South-East and South Asia. */
-const TWN_CITIZENSHIPS = ['IDN', 'IND', 'KHM', 'LAO', 'MMR', 'PHL', 'VNM'];
+/** Taiwan's TAC: five of South-East and South Asia; Cambodia left it on 2026-08-01 (BOCA, 2026-07-17). */
+const TWN_CITIZENSHIPS = ['IDN', 'IND', 'LAO', 'MMR', 'VNM'];
 
 export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 	// The Balkans, Moldova, Cyprus and Ireland.
@@ -555,10 +583,13 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		country: 'IRL',
 		visa: 'GBR',
 		gives: 'visa_free',
+		until: '2026-12-31',
 		citizenships: IRL_CITIZENSHIPS,
 		conditions:
-			'Краткосрочная британская виза C, и сначала въезд в Великобританию по ней; не ETA, не виза D. Только для 22 гражданств программы, до конца британского разрешения.',
+			'Краткосрочная британская виза C, и сначала въезд в Великобританию по ней; не ETA, не виза D. Только для 22 гражданств программы, до конца британского разрешения. Временно, программа продлена до 31.12.2026.',
 		checked: CHECKED,
+		notes:
+			"S.I. 541/2026, art. 2, moved the programme's end from 2026-10-31 to 2026-12-31; the immigration service's page was behind a bot wall on 2026-12-03.",
 		sources: IRL,
 	},
 
@@ -625,7 +656,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ страны ЕС, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -635,7 +666,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -645,7 +676,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -655,7 +686,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		conditions:
 			'Электронная виза AEVM на 30 дней. Виза не электронная, многократная, действует ещё 90 дней на дату заявки; или ВНЖ, действующий ещё 180 дней.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: MAR,
 		notes: 'The MFA text is of 2022; the list of citizenships has grown since.',
 	},
@@ -804,7 +835,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: COL_CITIZENSHIPS,
 		conditions:
-			'Виза действует ещё больше 180 дней с даты въезда, или ПМЖ. Только для граждан Китая, Индии, Камбоджи, Мьянмы, Таиланда, Тайваня и Вьетнама.',
+			'Виза действует ещё не меньше 180 дней с даты въезда, или действующий ВНЖ. Только для граждан Китая, Индии, Камбоджи, Мьянмы, Никарагуа, Таиланда, Тайваня и Вьетнама.',
 		checked: CHECKED,
 		sources: COL,
 	},
@@ -814,7 +845,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: COL_CITIZENSHIPS,
 		conditions:
-			'Виза действует ещё больше 180 дней с даты въезда, или ПМЖ. Только для граждан Китая, Индии, Камбоджи, Мьянмы, Таиланда, Тайваня и Вьетнама.',
+			'Виза действует ещё не меньше 180 дней с даты въезда, или действующий ВНЖ. Только для граждан Китая, Индии, Камбоджи, Мьянмы, Никарагуа, Таиланда, Тайваня и Вьетнама.',
 		checked: CHECKED,
 		sources: COL,
 	},
@@ -822,49 +853,47 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		country: 'PER',
 		visa: 'SCHENGEN',
 		gives: 'visa_free',
-		citizenships: ['CHN', 'IND'],
-		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 6 месяцев. Только для граждан Китая и Индии.',
+		citizenships: ['CHN', 'IND', 'MAR'],
+		conditions:
+			'Виза действует ещё 6 месяцев, или ПМЖ (для граждан Марокко — только виза). До 180 дней за 365 дней с первого въезда, для граждан Марокко до 183. Только для граждан Китая, Индии и Марокко.',
 		checked: CHECKED,
-		sources: PER,
-		notes: 'India by Andina only.',
+		sources: PER_MAR,
 	},
 	{
 		country: 'PER',
 		visa: 'USA',
 		gives: 'visa_free',
-		citizenships: ['CHN', 'IND'],
-		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 6 месяцев. Только для граждан Китая и Индии.',
+		citizenships: ['CHN', 'IND', 'MAR'],
+		conditions:
+			'Виза действует ещё 6 месяцев, или ПМЖ (для граждан Марокко — только виза). До 180 дней за 365 дней с первого въезда, для граждан Марокко до 183. Только для граждан Китая, Индии и Марокко.',
 		checked: CHECKED,
-		sources: PER,
-		notes: 'India by Andina only.',
+		sources: PER_MAR,
 	},
 	{
 		country: 'PER',
 		visa: 'GBR',
 		gives: 'visa_free',
 		citizenships: ['CHN', 'IND'],
-		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 6 месяцев. Только для граждан Китая и Индии.',
+		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 365 дней с первого въезда. Только для граждан Китая и Индии.',
 		checked: CHECKED,
 		sources: PER,
-		notes: 'India by Andina only.',
 	},
 	{
 		country: 'PER',
 		visa: 'CAN',
 		gives: 'visa_free',
 		citizenships: ['CHN', 'IND'],
-		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 6 месяцев. Только для граждан Китая и Индии.',
+		conditions: 'Виза действует ещё 6 месяцев, или ПМЖ. До 180 дней за 365 дней с первого въезда. Только для граждан Китая и Индии.',
 		checked: CHECKED,
 		sources: PER,
-		notes: 'India by Andina only.',
 	},
 	{
 		country: 'ARG',
 		visa: 'USA',
 		gives: 'visa_free',
-		citizenships: ['CHN', 'DOM'],
+		citizenships: ['CHN', 'DOM', 'IND'],
 		conditions:
-			'Действующая виза США той же категории, туризм или бизнес. Только для граждан Китая (до 30 дней) и Доминиканской Республики (до 90 дней).',
+			'Действующая виза США той же категории, туризм или бизнес, или грин-карта (с 15.01.2026). Только для граждан Китая (до 30 дней), Доминиканской Республики и Индии (до 90 дней).',
 		checked: CHECKED,
 		sources: ARG,
 	},
@@ -876,7 +905,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		citizenships: TWN_CITIZENSHIPS,
 		conditions:
-			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан 7 стран Юго-Восточной и Южной Азии.',
+			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан Индии, Индонезии, Лаоса, Мьянмы и Вьетнама; Камбоджа исключена с 01.08.2026.',
 		checked: CHECKED,
 		sources: TWN,
 	},
@@ -886,7 +915,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		citizenships: TWN_CITIZENSHIPS,
 		conditions:
-			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан 7 стран Юго-Восточной и Южной Азии.',
+			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан Индии, Индонезии, Лаоса, Мьянмы и Вьетнама; Камбоджа исключена с 01.08.2026.',
 		checked: CHECKED,
 		sources: TWN,
 	},
@@ -896,7 +925,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		citizenships: TWN_CITIZENSHIPS,
 		conditions:
-			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан 7 стран Юго-Восточной и Южной Азии.',
+			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан Индии, Индонезии, Лаоса, Мьянмы и Вьетнама; Камбоджа исключена с 01.08.2026.',
 		checked: CHECKED,
 		sources: TWN,
 	},
@@ -906,7 +935,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'evisa',
 		citizenships: TWN_CITIZENSHIPS,
 		conditions:
-			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан 7 стран Юго-Восточной и Южной Азии.',
+			'Онлайн-разрешение TAC, 30 дней. Виза или ВНЖ действующие или истекшие меньше 10 лет назад. Только для граждан Индии, Индонезии, Лаоса, Мьянмы и Вьетнама; Камбоджа исключена с 01.08.2026.',
 		checked: CHECKED,
 		sources: TWN,
 	},
@@ -916,7 +945,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: ['IND'],
 		conditions: 'Действующая виза или ВНЖ. 30 дней без продления. Только для граждан Индии.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: PHL,
 	},
 	{
@@ -925,7 +954,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: ['IND'],
 		conditions: 'Действующая виза или ВНЖ. 30 дней без продления. Только для граждан Индии.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: PHL,
 	},
 	{
@@ -934,7 +963,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: ['IND'],
 		conditions: 'Действующая виза или ВНЖ. 30 дней без продления. Только для граждан Индии.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: PHL,
 	},
 	{
@@ -943,7 +972,7 @@ export const VISA_EXEMPTIONS: readonly VisaExemption[] = [
 		gives: 'visa_free',
 		citizenships: ['IND'],
 		conditions: 'Действующая виза или ВНЖ. 30 дней без продления. Только для граждан Индии.',
-		checked: CHECKED,
+		checked: CHECKED_BEFORE,
 		sources: PHL,
 	},
 ];
